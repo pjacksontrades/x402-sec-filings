@@ -1,0 +1,23 @@
+{
+  "name": "miracle-sec-filings-x402",
+  "version": "1.0.0",
+  "description": "x402-paid SEC filings pull API (USDC on Base)",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+    "dev": "PORT=4021 node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@x402/core": "^2.32.0",
+    "@x402/evm": "^2.32.0",
+    "@x402/express": "^2.32.0",
+    "@x402/hono": "^2.32.0",
+    "express": "^5.3.0",
+    "hono": "^4.13.23"
+  }
+}
