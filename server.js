@@ -3,7 +3,7 @@
 // One paid endpoint: GET /filings?form=4&days=7&limit=50
 //   - Unpaid  -> HTTP 402 with x402 v2 payment requirements
 //                (scheme "exact", network Base mainnet eip155:8453,
-//                 asset USDC, payTo = Lane F Base wallet, $0.25/call)
+//                 asset USDC, payTo = Lane F Base wallet, $0.05/call)
 //   - Paid    -> payment verified + settled via the PayAI public
 //                facilitator (https://facilitator.payai.network —
 //                Base mainnet, no API key / no signup for the exact
@@ -13,6 +13,7 @@
 // receiving address. Settlement is peer-to-peer to that wallet.
 
 import express from "express";
+import { fileURLToPath } from "url";
 import { paymentMiddleware, x402ResourceServer } from "@x402/express";
 import { ExactEvmScheme } from "@x402/evm/exact/server";
 import { HTTPFacilitatorClient } from "@x402/core/server";
@@ -21,7 +22,7 @@ import { openApiDocument } from "./openapi.js";
 
 const PAY_TO = process.env.PAY_TO_ADDRESS || "0x3fc45A74726b3b19E485eCB6eE45F2A8A1f876DB";
 const NETWORK = "eip155:8453"; // Base mainnet
-const PRICE = "$0.25";
+const PRICE = "$0.05";
 const FACILITATOR_URL = process.env.FACILITATOR_URL || "https://facilitator.payai.network";
 const PORT = process.env.PORT || 4021;
 const EDGAR_UA = "Miracle Research Agent pjacksontrades@gmail.com";
@@ -134,8 +135,15 @@ app.get("/.well-known/x402.json", (_req, res) => res.json(manifest));
 app.get("/health", (_req, res) => res.json({ ok: true }));
 app.get("/", (_req, res) => res.json(manifest));
 
-app.listen(PORT, () => {
-  console.log(`x402 SEC filings API listening on :${PORT}`);
-  console.log(`  GET /filings  -> ${PRICE} USDC on Base, payTo ${PAY_TO}`);
-  console.log(`  facilitator: ${FACILITATOR_URL}`);
-});
+// Exported for serverless hosts (Vercel api/index.js). When run directly
+// (`node server.js`, Docker, Render) the listener below still starts.
+export default app;
+
+const isMain = process.argv[1] === fileURLToPath(import.meta.url);
+if (isMain) {
+  app.listen(PORT, () => {
+    console.log(`x402 SEC filings API listening on :${PORT}`);
+    console.log(`  GET /filings  -> ${PRICE} USDC on Base, payTo ${PAY_TO}`);
+    console.log(`  facilitator: ${FACILITATOR_URL}`);
+  });
+}
